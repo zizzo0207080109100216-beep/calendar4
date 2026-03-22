@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>家族ノート🌈</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff8f5;--surface:#fff;--surface2:#fef3ef;
+  --border:#ffe0d6;--border2:#ffd0c2;
+  --ink:#2d1f1a;--ink2:#7a5a52;--ink3:#b89890;
+  --dad:#3b6fd4;--dad-l:#e8f0ff;
+  --mom:#e05a8a;--mom-l:#ffe8f2;
+  --dau1:#9b4dca;--dau1-l:#f3e8ff;
+  --son:#2aab72;--son-l:#e4f9f0;
+  --dau2:#f07030;--dau2-l:#fff0e6;
+  --red:#e03050;--orange:#e07020;--green:#2a9055;
+  --shadow:0 4px 16px rgba(200,100,80,.10);
+  --shadow2:0 8px 32px rgba(200,100,80,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'M PLUS Rounded 1c',sans-serif;background:var(--bg);background-image:radial-gradient(circle at 20% 20%,#ffe0f022 0%,transparent 50%),radial-gradient(circle at 80% 80%,#e0eaff22 0%,transparent 50%);color:var(--ink);font-size:13px;line-height:1.55;min-height:100vh;}
+.app{max-width:480px;margin:0 auto;background:transparent;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:linear-gradient(135deg,#ff8fa3,#ff6b9d 35%,#c44dff 65%,#7b5fff);color:#fff;padding:16px 20px 14px;border-radius:0 0 28px 28px;box-shadow:0 6px 24px rgba(180,80,220,.25);position:relative;overflow:hidden;}
+.topbar::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);}
+.topbar-title{font-size:22px;font-weight:800;position:relative;z-index:1;}
+.topbar-date{font-size:11px;color:rgba(255,255,255,.85);margin-top:2px;font-weight:700;position:relative;z-index:1;}
+.page{display:none;flex:1;overflow-y:auto;padding-bottom:80px;min-height:0;}
+.page.on{display:block;}
+.scroll{padding:14px;display:flex;flex-direction:column;gap:12px;}
+.card{background:var(--surface);border:2px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);}
+.card-head{padding:11px 16px;background:linear-gradient(135deg,var(--surface2),#fff8ff);border-bottom:2px solid var(--border);font-size:12px;font-weight:800;color:var(--ink2);display:flex;align-items:center;justify-content:space-between;}
+.card-body{padding:14px 16px;}
+.mstrip{display:flex;flex-direction:column;gap:10px;}
+.mrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;cursor:pointer;transition:all .15s;border:2px solid var(--border);background:var(--surface);}
+.mrow:hover{transform:translateY(-2px);box-shadow:var(--shadow2);border-color:var(--border2);}
+.mav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 3px 10px rgba(0,0,0,.12);}
+.mrow-info{flex:1;}
+.mrow-name{font-size:14px;font-weight:800;}
+.mrow-sub{font-size:10px;color:var(--ink3);margin-top:1px;font-weight:600;}
+.mrow-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.mscore{font-size:22px;font-weight:900;line-height:1;}
+.mscore-lbl{font-size:9px;color:var(--ink3);font-weight:700;}
+.malert{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;}
+.mal-red{background:#ffe8ea;color:#c01830;}.mal-orange{background:#fff0da;color:#903800;}.mal-green{background:#e4f8ed;color:#1a6035;}.mal-blue{background:#e6eeff;color:#1a3090;}.mal-purple{background:#f0e6ff;color:#5a1a90;}.mal-gray{background:var(--surface2);color:var(--ink3);}
+.fg{margin-bottom:10px;}.fg:last-child{margin-bottom:0;}
+.fg label{display:block;font-size:11px;font-weight:800;color:var(--ink2);margin-bottom:4px;}
+input[type=number],input[type=text],select,textarea{width:100%;border:2px solid var(--border);border-radius:14px;padding:9px 12px;font-family:inherit;font-size:13px;font-weight:600;background:var(--surface2);color:var(--ink);transition:all .15s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#c44dff;background:var(--surface);box-shadow:0 0 0 3px rgba(196,77,255,.1);}
+textarea{resize:none;min-height:56px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.moodrow{display:flex;gap:4px;}
+.mq{flex:1;padding:9px 0;border:2px solid var(--border);border-radius:14px;background:var(--surface2);font-size:12px;font-weight:800;text-align:center;cursor:pointer;font-family:inherit;transition:all .12s;color:var(--ink2);line-height:1.3;}
+.mq:hover{border-color:var(--border2);transform:translateY(-1px);}
+.mq.s1{background:#ffe6ea;border-color:#f0a0a8;color:#9a1828;}.mq.s2{background:#fff0da;border-color:#f0c878;color:#804000;}.mq.s3{background:#fff8d6;border-color:#e0d060;color:#545000;}.mq.s4{background:#e4f9ed;border-color:#80d4a0;color:#1a5a30;}.mq.s5{background:#eaefff;border-color:#98b0f8;color:#1a2870;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{padding:5px 11px;border:2px solid var(--border);border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;background:var(--surface2);color:var(--ink2);transition:all .12s;user-select:none;font-family:inherit;}
+.chip:hover{border-color:var(--border2);transform:translateY(-1px);}
+.chip.on{background:linear-gradient(135deg,#ff6b9d,#c44dff);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(180,80,220,.3);}
+.btn{border:none;border-radius:14px;cursor:pointer;font-family:inherit;font-weight:800;transition:all .15s;}
+.btn-full{width:100%;padding:12px;font-size:14px;}
+.btn-grad{background:linear-gradient(135deg,#ff6b9d,#c44dff);color:#fff;box-shadow:0 4px 14px rgba(180,80,220,.3);}
+.btn-grad:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(180,80,220,.4);}
+.btn-sm{padding:8px 16px;font-size:12px;border-radius:12px;}
+.btn-outline{background:none;border:2px solid var(--border);color:var(--ink2);font-weight:700;}
+.btn-outline:hover{border-color:var(--border2);}
+.abox{border-radius:16px;padding:10px 14px;font-size:12px;font-weight:600;line-height:1.7;margin-bottom:8px;border:2px solid transparent;}
+.abox:last-child{margin-bottom:0;}
+.abox-red{background:#ffe6ea;border-color:#f8c0c8;color:#8a1020;}.abox-orange{background:#fff0da;border-color:#f8d898;color:#6a3000;}.abox-green{background:#e4f9ed;border-color:#a0e4b8;color:#1a5030;}.abox-blue{background:#e6eeff;border-color:#a8c0f8;color:#1a2870;}.abox-purple{background:#f0e6ff;border-color:#c8a0f0;color:#4a1070;}.abox-gray{background:var(--surface2);border-color:var(--border);color:var(--ink2);}
+.ai-wrap{border-radius:20px;border:2px solid #e0d0ff;overflow:hidden;box-shadow:0 4px 16px rgba(180,80,220,.1);}
+.ai-head{background:linear-gradient(135deg,#c44dff,#7b5fff);color:#fff;padding:10px 14px;font-size:12px;font-weight:800;}
+.ai-body{padding:13px 15px;font-size:12px;font-weight:600;line-height:1.9;color:var(--ink2);min-height:52px;white-space:pre-wrap;}
+.dots-loading{display:flex;gap:5px;align-items:center;padding:4px 0;}
+.dl{width:7px;height:7px;border-radius:50%;background:#c44dff;animation:dlp 1.2s ease-in-out infinite;}
+.dl:nth-child(2){animation-delay:.2s;}.dl:nth-child(3){animation-delay:.4s;}
+@keyframes dlp{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.calhead-wrap{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px;}
+.cdow{text-align:center;font-size:10px;font-weight:800;color:var(--ink3);padding:4px 0;}
+.cdow:first-child{color:var(--red);}.cdow:last-child{color:var(--dad);}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:var(--border);border-radius:12px;overflow:hidden;}
+.cday{background:var(--surface);padding:3px 2px 5px;min-height:54px;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:background .1s;}
+.cday:hover{background:var(--surface2);}
+.cday.other{background:var(--bg);opacity:.3;pointer-events:none;}
+.cday.today .cnum{background:linear-gradient(135deg,#ff6b9d,#c44dff);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;box-shadow:0 2px 8px rgba(180,80,220,.4);}
+.cnum{font-size:11px;font-weight:800;line-height:22px;text-align:center;width:22px;height:22px;}
+.cnum.sun{color:var(--red);}.cnum.sat{color:var(--dad);}
+.cdots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:2px;}
+.cdot{width:5px;height:5px;border-radius:50%;}
+.cphase{font-size:8px;margin-top:1px;}
+.cyc28{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;}
+.cc{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;}
+.cc-p{background:#ffe8f0;color:#c01858;}.cc-o{background:#fff0da;color:#904000;}.cc-f{background:#e4f9ed;color:#1a5a30;}.cc-pms{background:#f0e6ff;color:#5a1090;}.cc-n{background:var(--surface2);color:var(--ink3);}
+.cc-today{outline:3px solid #c44dff;outline-offset:1px;}
+.hist{list-style:none;}
+.hi{display:flex;gap:10px;padding:9px 0;border-bottom:2px solid var(--border);align-items:flex-start;}
+.hi:last-child{border-bottom:none;}
+.hi-d{font-size:10px;font-weight:800;color:var(--ink3);min-width:38px;flex-shrink:0;padding-top:1px;}
+.hi-b{font-size:12px;font-weight:600;flex:1;line-height:1.5;}
+.hi-s{width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.stat{background:linear-gradient(135deg,var(--surface2),#fff);border:2px solid var(--border);border-radius:16px;padding:10px 8px;text-align:center;}
+.stat-v{font-size:22px;font-weight:900;line-height:1;}.stat-l{font-size:9px;font-weight:700;color:var(--ink3);margin-top:3px;}
+.inforow{display:flex;gap:8px;flex-wrap:wrap;}
+.infoc{flex:1;min-width:90px;background:linear-gradient(135deg,var(--surface2),#fff);border:2px solid var(--border);border-radius:16px;padding:10px 12px;}
+.infoc-v{font-size:18px;font-weight:900;}.infoc-l{font-size:9px;font-weight:700;color:var(--ink3);margin-top:2px;}
+.tabs{display:flex;background:var(--surface2);border-radius:16px;padding:4px;gap:3px;margin-bottom:12px;border:2px solid var(--border);}
+.tab{flex:1;padding:8px 3px;border-radius:12px;border:none;background:none;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink3);transition:all .15s;text-align:center;}
+.tab.on{background:linear-gradient(135deg,#ff6b9d,#c44dff);color:#fff;box-shadow:0 3px 10px rgba(180,80,220,.25);}
+.memhdr{padding:12px 18px;display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:10;}
+.memhdr-back{background:var(--surface2);border:none;cursor:pointer;font-size:13px;font-weight:800;color:var(--ink2);font-family:inherit;padding:6px 10px;border-radius:10px;}
+.memhdr h2{font-size:15px;font-weight:900;flex:1;}
+.memhdr-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.wave-bar{display:flex;align-items:flex-end;gap:3px;height:42px;margin-top:6px;}
+.wbar{flex:1;border-radius:5px 5px 0 0;min-width:9px;transition:height .3s;}
+.saveok{font-size:11px;font-weight:800;color:var(--green);display:block;margin-top:6px;}
+.overlay-bg{position:fixed;inset:0;background:rgba(40,10,30,.35);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.overlay-sheet{background:var(--surface);border-radius:28px 28px 0 0;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding:20px 18px;box-shadow:0 -8px 40px rgba(180,80,220,.2);}
+.overlay-handle{width:40px;height:5px;background:var(--border);border-radius:3px;margin:0 auto 16px;}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:2px solid var(--border);display:flex;z-index:40;border-radius:20px 20px 0 0;box-shadow:0 -4px 20px rgba(200,100,100,.08);padding:4px 0 6px;}
+.bnav-btn{flex:1;padding:8px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;font-size:9px;font-weight:700;color:var(--ink3);font-family:inherit;transition:all .15s;}
+.bnav-btn.on{color:#c44dff;}
+.bnav-icon-wrap{width:38px;height:38px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.bnav-btn.on .bnav-icon-wrap{background:linear-gradient(135deg,#ffd6f0,#e8d0ff);box-shadow:0 2px 8px rgba(180,80,220,.2);}
+.bnav-icon{font-size:18px;}
+.food-form{display:flex;gap:8px;align-items:flex-start;}
+.food-form textarea{flex:1;min-height:52px;}
+.food-form button{flex-shrink:0;height:52px;padding:0 16px;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* QUICK RECORD */
+.mrow{user-select:none;-webkit-user-select:none;}
+.mrow.pressing{transform:scale(.97);background:var(--surface2);}
+.quick-modal{position:fixed;inset:0;background:rgba(40,10,30,.5);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.quick-sheet{background:var(--surface);border-radius:28px;padding:20px 18px 24px;width:90%;max-width:360px;box-shadow:0 16px 60px rgba(180,80,220,.3);}
+.quick-name{font-size:18px;font-weight:900;margin-bottom:14px;text-align:center;}
+.quick-moods{display:flex;gap:6px;justify-content:center;}
+.qm{width:52px;height:52px;border-radius:16px;border:2px solid var(--border);background:var(--surface2);font-size:22px;cursor:pointer;font-family:inherit;transition:all .12s;display:flex;align-items:center;justify-content:center;}
+.qm:hover,.qm.on{transform:scale(1.12);box-shadow:0 4px 14px rgba(180,80,220,.3);}
+.quick-cancel{display:block;text-align:center;margin-top:14px;font-size:12px;font-weight:700;color:var(--ink3);cursor:pointer;font-family:inherit;background:none;border:none;}
+
+/* STREAK & BADGE */
+.streak-bar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:4px;}
+.streak-dot{width:10px;height:10px;border-radius:50%;background:var(--border);}
+.streak-dot.ok{background:linear-gradient(135deg,#ff6b9d,#c44dff);}
+.badge-unrec{background:#ffe8ea;color:#c01830;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;}
+.streak-info{font-size:11px;font-weight:800;color:#c44dff;}
+
+/* GRAPH PAGE */
+.graph-member{margin-bottom:18px;}
+.graph-label{font-size:12px;font-weight:900;margin-bottom:5px;display:flex;align-items:center;gap:7px;}
+.graph-bars{display:flex;align-items:flex-end;gap:2px;height:52px;background:var(--surface2);border-radius:12px;padding:4px 6px 0;}
+.gb{flex:1;border-radius:4px 4px 0 0;min-width:8px;transition:height .3s;position:relative;}
+.gb.warn{outline:2px solid var(--red);outline-offset:1px;}
+.gb.mania{outline:2px solid var(--orange);outline-offset:1px;}
+.gb-tip{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;white-space:nowrap;pointer-events:none;}
+.graph-xaxis{display:flex;gap:2px;padding:0 6px;margin-top:2px;}
+.gx{flex:1;text-align:center;font-size:7px;font-weight:700;color:var(--ink3);}
+.warn-zone{background:linear-gradient(90deg,#ffe6ea,#fff0da);border-radius:12px;padding:8px 12px;font-size:11px;font-weight:700;color:#8a1020;margin-top:6px;border:2px solid #f8c0c8;}
+
+/* GEMINI CARD */
+.gemini-card{background:linear-gradient(135deg,#e8f0ff,#f0e8ff);border:2px solid #c0d0f8;border-radius:20px;padding:14px 16px;}
+.gemini-btn{background:linear-gradient(135deg,#4285f4,#8b4fff);color:#fff;border:none;border-radius:14px;padding:11px 18px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(66,133,244,.3);transition:all .15s;}
+.gemini-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(66,133,244,.4);}
+.gemini-desc{font-size:11px;font-weight:600;color:var(--ink2);margin-top:8px;line-height:1.7;}
+
+/* CAL WARNING */
+.cday.warn-day{background:#fff0f2;}
+.cday.mania-day{background:#fff8e8;}
+
+/* HOME GRAPH - compact */
+.home-graph-wrap{display:flex;flex-direction:column;gap:8px;}
+.hg-row{display:flex;align-items:center;gap:6px;}
+.hg-name{font-size:10px;font-weight:800;width:28px;flex-shrink:0;text-align:right;}
+.hg-bars{flex:1;display:flex;align-items:flex-end;gap:1.5px;height:36px;background:var(--surface2);border-radius:8px;padding:3px 4px 0;}
+.hgb{flex:1;border-radius:3px 3px 0 0;min-width:0;transition:height .3s;position:relative;}
+.hgb.w-low{outline:2px solid #e03050;outline-offset:0;}
+.hgb.w-high{outline:2px solid #e07020;outline-offset:0;}
+.hgb.w-pms{outline:2px solid #9b4dca;outline-offset:0;}
+.hg-warn{font-size:9px;font-weight:800;width:22px;flex-shrink:0;}
+
+/* QUICK RECORD - improved */
+.qm.s1{background:#ffe6ea;border-color:#f0a0a8;}
+.qm.s2{background:#fff0da;border-color:#f0c878;}
+.qm.s3{background:#fff8d6;border-color:#e0d060;}
+.qm.s4{background:#e4f9ed;border-color:#80d4a0;}
+.qm.s5{background:#eaefff;border-color:#98b0f8;}
+.quick-hint{font-size:10px;font-weight:600;color:var(--ink3);text-align:center;margin-top:8px;}
+
+/* WARN PERIODS */
+.warn-period-bar{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+.wpb{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;}
+.wpb-red{background:#ffe6ea;color:#c01030;}
+.wpb-orange{background:#fff0da;color:#804000;}
+.wpb-purple{background:#f0e6ff;color:#5a1090;}
+.wpb-pink{background:#ffe8f2;color:#901050;}
+
+/* LINE SHARE */
+.line-btn{width:100%;padding:13px;font-size:14px;font-weight:900;background:#06c755;color:#fff;border:none;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(6,199,85,.35);transition:all .15s;}
+.line-btn:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(6,199,85,.45);}
+.line-icon{font-size:18px;}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div class="topbar-title">家族ノート 🌈</div>
+  <div class="topbar-date" id="topdate"></div>
+</div>
+
+<!-- HOME -->
+<div id="pg-home" class="page on">
+  <div class="scroll">
+    <div id="home-alerts"></div>
+    <div class="card">
+      <div class="card-head"><span>👨‍👩‍👧‍👦 今日のみんな</span><span id="home-date-lbl" style="font-size:10px;color:var(--ink3);font-weight:700;"></span></div>
+      <div class="card-body">
+        <div class="mstrip" id="home-mstrip"></div>
+        <div id="home-streak" style="margin-top:10px;text-align:center;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head" id="graph-card-head">
+        <span>📊 家族の気分グラフ（直近14日）</span>
+        <span id="graph-warn-badge" style="font-size:10px;font-weight:800;color:var(--red);display:none;">⚠ 要注意あり</span>
+      </div>
+      <div class="card-body" id="home-graph-body" style="padding:10px 10px 12px;"></div>
+    </div>
+    <div class="card">
+      <div class="card-body" style="padding:10px 14px;">
+        <button class="btn line-btn" onclick="shareToLINE()">
+          <span class="line-icon">💬</span> LINEで送る
+        </button>
+        <div id="share-msg" style="font-size:11px;font-weight:700;color:var(--green);display:none;text-align:center;margin-top:6px;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">✨ AIアドバイス</div>
+      <div class="card-body">
+        <div class="food-form">
+          <textarea id="ai-q" placeholder="例：息子が3日間気分低め&#10;例：夕食何がいい？"></textarea>
+          <button class="btn btn-grad btn-sm" onclick="askAI()">聞く</button>
+          <button class="btn btn-sm" style="flex-shrink:0;height:52px;padding:0 13px;background:linear-gradient(135deg,#4285f4,#8b4fff);color:#fff;border:none;border-radius:12px;font-weight:800;font-family:inherit;" onclick="openGemini()" title="Geminiで相談">G✨</button>
+        </div>
+        <div id="ai-out" style="display:none;margin-top:10px;" class="ai-wrap">
+          <div class="ai-head">🌟 アドバイス</div>
+          <div class="ai-body" id="ai-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div id="pg-cal" class="page">
+  <div class="scroll">
+    <div class="card">
+      <div class="card-head" style="padding:12px 16px;">
+        <button class="btn btn-outline btn-sm" onclick="calNav(-1)">‹</button>
+        <span id="cal-title" style="font-size:14px;font-weight:900;"></span>
+        <button class="btn btn-outline btn-sm" onclick="calNav(1)">›</button>
+      </div>
+      <div style="padding:10px 12px 0;">
+        <div class="calhead-wrap"><div class="cdow">日</div><div class="cdow">月</div><div class="cdow">火</div><div class="cdow">水</div><div class="cdow">木</div><div class="cdow">金</div><div class="cdow">土</div></div>
+        <div class="calgrid" id="calgrid"></div>
+      </div>
+      <div style="padding:8px 14px 12px;display:flex;flex-wrap:wrap;gap:10px;font-size:10px;font-weight:700;color:var(--ink3);">
+        <span>👨父</span><span>👩母</span><span>💜長女</span><span>💚息子</span><span>🧡次女</span><span>🌸生理 ⚡躁 💧低調</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMBER -->
+<div id="pg-mem" class="page">
+  <div class="memhdr">
+    <button class="memhdr-back" onclick="goHome()">← もどる</button>
+    <div class="memhdr-av" id="mem-av"></div>
+    <h2 id="mem-title"></h2>
+  </div>
+  <div style="padding:14px;display:flex;flex-direction:column;gap:12px;" id="mem-body"></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="pg-set" class="page">
+  <div class="scroll">
+    <div class="card">
+      <div class="card-head">⚙️ メンバー名の設定</div>
+      <div class="card-body">
+        <div class="grid2">
+          <div class="fg"><label>👨 父の呼び名</label><input type="text" id="s-dad"></div>
+          <div class="fg"><label>👩 母の呼び名</label><input type="text" id="s-mom"></div>
+          <div class="fg"><label>💜 長女の呼び名</label><input type="text" id="s-dau1"></div>
+          <div class="fg"><label>💚 息子の呼び名</label><input type="text" id="s-son"></div>
+          <div class="fg"><label>🧡 次女の呼び名</label><input type="text" id="s-dau2"></div>
+        </div>
+        <button class="btn btn-grad btn-full" onclick="saveNames()">💾 保存する</button>
+        <span class="saveok" id="s-msg"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">💊 通院・服薬メモ（息子）</div>
+      <div class="card-body">
+        <div class="fg"><textarea id="s-son-med" placeholder="薬の名前・用量・通院日など..."></textarea></div>
+        <button class="btn btn-grad btn-sm" onclick="saveMedMemo()">保存</button>
+        <span class="saveok" id="s-med-msg"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">🗂️ データ管理</div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-outline btn-sm" onclick="exportData()" style="width:100%;font-weight:800;">📥 エクスポート（JSON）</button>
+        <button class="btn btn-sm" style="width:100%;background:#ffe6ea;border:2px solid #f8c0c8;color:#8a1020;font-weight:800;" onclick="clearAll()">🗑️ 全データを消去</button>
+        <div style="font-size:11px;font-weight:600;color:var(--ink3);line-height:1.7;background:var(--surface2);border-radius:14px;padding:10px 12px;">データはこのブラウザのみに保存されます。外部への送信は一切ありません。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<nav class="bnav">
+  <button class="bnav-btn on" id="nav-home" onclick="navTo('home')"><div class="bnav-icon-wrap"><span class="bnav-icon">🏠</span></div>ホーム</button>
+  <button class="bnav-btn" id="nav-cal" onclick="navTo('cal')"><div class="bnav-icon-wrap"><span class="bnav-icon">📅</span></div>カレンダー</button>
+  <button class="bnav-btn" id="nav-set" onclick="navTo('set')"><div class="bnav-icon-wrap"><span class="bnav-icon">⚙️</span></div>設定</button>
+</nav>
+
+<div id="day-overlay" class="overlay-bg" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+  <div class="overlay-sheet"><div class="overlay-handle"></div><div id="day-overlay-body"></div></div>
+</div>
+
+<script>
+
+
+const TODAY=new Date();
+const WDAYS=['日','月','火','水','木','金','土'];
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch{return d;}};
+const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const fdk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const tdayK=fdk(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
+const moodBg=['','#ffe6ea','#fff0da','#fff8d6','#e4f9ed','#eaefff'];
+const moodFg=['','#9a1828','#804000','#545000','#1a5a30','#1a2870'];
+let records=ld('fnRec3',{});
+let cycles=ld('fnCyc2',{dau1:{lp:null,len:28,plen:5},dau2:{lp:null,len:28,plen:5}});
+let names=ld('fnNames3',{dad:'父',mom:'母',dau1:'長女',son:'息子',dau2:'次女'});
+let medMemo=ld('fnMed','');
+let calY=TODAY.getFullYear(),calM=TODAY.getMonth();
+const _moods={};
+function saveAll(){sv('fnRec3',records);}
+function mcfg(){return{
+  dad:{emoji:'👨',bg:'var(--dad-l)',fg:'var(--dad)',name:names.dad,sub:'健康・ストレス管理'},
+  mom:{emoji:'👩',bg:'var(--mom-l)',fg:'var(--mom)',name:names.mom,sub:'体調・更年期'},
+  dau1:{emoji:'💜',bg:'var(--dau1-l)',fg:'var(--dau1)',name:names.dau1,sub:'体調・月経管理'},
+  son:{emoji:'💚',bg:'var(--son-l)',fg:'var(--son)',name:names.son,sub:'気分・睡眠・服薬'},
+  dau2:{emoji:'🧡',bg:'var(--dau2-l)',fg:'var(--dau2)',name:names.dau2,sub:'体調・成長'},
+};}
+const ORDER=['dad','mom','dau1','son','dau2'];
+
+(function(){
+  const d=TODAY;
+  document.getElementById('topdate').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WDAYS[d.getDay()]}）`;
+  document.getElementById('home-date-lbl').textContent=`${d.getMonth()+1}月${d.getDate()}日`;
+  loadSettingsUI();renderHome();renderCal();
+})();
+
+function navTo(p){
+  ['home','cal','mem','set'].forEach(id=>{document.getElementById('pg-'+id)?.classList.remove('on');document.getElementById('nav-'+id)?.classList.remove('on');});
+  document.getElementById('pg-'+p).classList.add('on');
+  document.getElementById('nav-'+p)?.classList.add('on');
+}
+function goHome(){navTo('home');renderHome();}
+
+function renderHome(){
+  const strip=document.getElementById('home-mstrip');strip.innerHTML='';
+  const c=mcfg();
+  // streak display
+  const streakDays=calcStreak();
+  ORDER.forEach(key=>{
+    const m=c[key];
+    const recs=(records[tdayK]||[]).filter(r=>r.member===key);
+    const latest=recs.length?recs[recs.length-1]:null;
+    const al=getAlert(key);const score=latest?.mood;
+    const row=document.createElement('div');row.className='mrow';row.onclick=()=>openMember(key);
+    const hasRec=(records[tdayK]||[]).filter(r=>r.member===key).length>0;
+    row.innerHTML=`<div class="mav" style="background:${m.bg}">${m.emoji}</div><div class="mrow-info"><div class="mrow-name" style="color:${m.fg}">${m.name}</div><div class="mrow-sub">${m.sub}</div></div><div class="mrow-right"><div class="mscore" style="color:${score?moodFg[score]:'var(--ink3)'}">${score||'─'}</div><div class="mscore-lbl">きょう</div>${!hasRec?'<span class="badge-unrec">未記録</span>':''}${al?`<span class="malert ${al.cls}">${al.t}</span>`:''}</div>`;
+    addLongPress(row, ()=>openQuick(key));
+    strip.appendChild(row);
+  });
+  const ad=document.getElementById('home-alerts');ad.innerHTML='';
+  getSonAlerts().forEach(a=>ad.innerHTML+=`<div class="abox abox-${a.cls}" style="margin-bottom:8px;">${a.t}</div>`);
+  renderStreak();
+  renderHomeGraph();
+}
+
+function getAlert(key){
+  const r7=last7(key);const moods=r7.map(x=>x.mood).filter(Boolean);
+  const avg=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:null;
+  if(key==='son'){
+    if(r7.some(r=>r.syms?.includes('自傷の懸念')))return{cls:'mal-red',t:'⚠ 要確認'};
+    const nm=r7.filter(r=>r.meds==='forget'||r.meds==='refused').length;
+    if(nm>=2)return{cls:'mal-orange',t:'💊 服薬ミス'+nm+'日'};
+    if(avg!==null&&avg>=4.5)return{cls:'mal-orange',t:'⚡ 気分高め'};
+    if(avg!==null&&avg<=2)return{cls:'mal-orange',t:'💧 低調続く'};
+  }
+  if(key==='dau1'){const ph=cyclePhase('dau1',TODAY);if(ph==='period')return{cls:'mal-blue',t:'🌸 生理中'};if(ph==='pms')return{cls:'mal-purple',t:'🌀 PMS期'};if(ph==='ovulate')return{cls:'mal-gray',t:'排卵前後'};}
+  if(key==='dau2'){const ph=cyclePhase('dau2',TODAY);if(ph==='period')return{cls:'mal-blue',t:'🌸 生理中'};if(ph==='pms')return{cls:'mal-purple',t:'🌀 PMS期'};}
+  if((records[tdayK]||[]).filter(r=>r.member===key).length)return{cls:'mal-green',t:'✓ 記録あり'};
+  return null;
+}
+
+function getSonAlerts(){
+  const r7=last7('son');const out=[];
+  if(r7.some(r=>r.syms?.includes('自傷の懸念')))out.push({cls:'red',t:`⚠️ <strong>${names.son}：自傷の懸念</strong>の記録があります。主治医に報告を。`});
+  const nm=r7.filter(r=>r.meds==='forget'||r.meds==='refused').length;
+  if(nm>=3)out.push({cls:'orange',t:`💊 <strong>${names.son}</strong>：服薬できていない日が${nm}日あります。`});
+  const moods=r7.map(x=>x.mood).filter(Boolean);const avg=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:null;
+  if(avg!==null&&avg>=4.5)out.push({cls:'orange',t:`⚡ <strong>${names.son}</strong>：気分スコアが高め（平均${avg.toFixed(1)}）。躁のサインを確認してください。<br><small>→ しゃべりすぎ・眠れない・大きな計画・異常な元気</small>`});
+  if(avg!==null&&avg<=2)out.push({cls:'orange',t:`💧 <strong>${names.son}</strong>：気分スコアが低い日が続いています（平均${avg.toFixed(1)}）。<br><small>→ 学校はお休みしてもOK。エネルギー回復を優先して。</small>`});
+  return out;
+}
+
+function last7(key){
+  const out=[];
+  for(let i=0;i<7;i++){const d=new Date(TODAY);d.setDate(d.getDate()-i);(records[fdk(d.getFullYear(),d.getMonth(),d.getDate())]||[]).filter(r=>r.member===key).forEach(r=>out.push(r));}
+  return out;
+}
+
+const phaseJa={period:'生理中',ovulate:'排卵前後',fertile:'排卵期',pms:'PMS期',normal:'安定期'};
+const phaseEmoji={period:'🌸',ovulate:'⭕',fertile:'🌿',pms:'🌀',normal:''};
+
+function cyclePhase(key,date){
+  const c=cycles[key];if(!c?.lp)return null;
+  const p=c.lp.split('/');if(p.length<2)return null;
+  const lp=new Date(date.getFullYear(),+p[0]-1,+p[1]);
+  const diff=Math.floor((date-lp)/86400000);
+  const cl=c.len,pl=c.plen,cd=((diff%cl)+cl)%cl;
+  if(cd<pl)return'period';if(cd>=cl-14&&cd<cl-11)return'ovulate';if(cd>=cl-14&&cd<cl-8)return'fertile';if(cd>=cl-5)return'pms';return'normal';
+}
+function cycleDay(key,date){
+  const c=cycles[key];if(!c?.lp)return null;const p=c.lp.split('/');if(p.length<2)return null;
+  const lp=new Date(date.getFullYear(),+p[0]-1,+p[1]);
+  return((Math.floor((date-lp)/86400000)%c.len)+c.len)%c.len+1;
+}
+function daysToNext(key,date){
+  const c=cycles[key];if(!c?.lp)return null;const p=c.lp.split('/');if(p.length<2)return null;
+  const lp=new Date(date.getFullYear(),+p[0]-1,+p[1]);
+  const diff=Math.floor((date-lp)/86400000);
+  const next=new Date(lp.getTime()+Math.ceil((diff+1)/c.len)*c.len*86400000);
+  return Math.max(0,Math.floor((next-date)/86400000));
+}
+
+function renderCal(){
+  document.getElementById('cal-title').textContent=`${calY}年${calM+1}月`;
+  const grid=document.getElementById('calgrid');grid.innerHTML='';
+  const first=new Date(calY,calM,1).getDay();const dim=new Date(calY,calM+1,0).getDate();const pdim=new Date(calY,calM,0).getDate();
+  const cm={dad:'var(--dad)',mom:'var(--mom)',dau1:'var(--dau1)',son:'var(--son)',dau2:'var(--dau2)'};
+  function addCell(y,m,d,other){
+    const key=fdk(y,m,d);const dow=new Date(y,m,d).getDay();
+    const isToday=y===TODAY.getFullYear()&&m===TODAY.getMonth()&&d===TODAY.getDate();
+    const cell=document.createElement('div');cell.className='cday'+(other?' other':'')+(isToday?' today':'');
+    const num=document.createElement('div');num.className='cnum'+(dow===0&&!isToday?' sun':dow===6&&!isToday?' sat':'');num.textContent=d;cell.appendChild(num);
+    if(!other){
+      const recs=records[key]||[];
+      if(recs.length){const dots=document.createElement('div');dots.className='cdots';const seen={};recs.forEach(r=>{if(!seen[r.member]){seen[r.member]=1;const dot=document.createElement('span');dot.className='cdot';dot.style.background=cm[r.member]||'#888';dots.appendChild(dot);}});cell.appendChild(dots);}
+      const ph=cyclePhase('dau1',new Date(y,m,d));if(ph&&ph!=='normal'){const sp=document.createElement('div');sp.className='cphase';sp.textContent=phaseEmoji[ph];cell.appendChild(sp);}
+      const sr=(records[key]||[]).find(r=>r.member==='son');if(sr?.mood){const b=document.createElement('div');b.style.cssText=`font-size:8px;margin-top:1px;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${moodBg[sr.mood]};color:${moodFg[sr.mood]};font-weight:900;`;b.textContent=sr.mood;cell.appendChild(b);}
+      // 要注意マーカー
+      if(sr?.mood&&sr.mood<=2)cell.classList.add('warn-day');
+      if(sr?.mood&&sr.mood>=5)cell.classList.add('mania-day');
+      const phPMS=cyclePhase('dau1',new Date(y,m,d));
+      if(phPMS==='pms')cell.style.borderBottom='2px solid var(--dau1)';
+      cell.onclick=()=>showDayOverlay(y,m,d,key);
+    }
+    grid.appendChild(cell);
+  }
+  for(let i=0;i<first;i++)addCell(calY,calM-1,pdim-first+1+i,true);
+  for(let d=1;d<=dim;d++)addCell(calY,calM,d,false);
+  const rem=42-first-dim;for(let d=1;d<=rem;d++)addCell(calY,calM+1,d,true);
+  // 要注意マーカー
+  const cells=[...grid.querySelectorAll('.cday:not(.other)')];
+  cells.forEach(cell=>{
+    const oc=cell.getAttribute('onclick')||'';
+    const ma=oc.match(/showDayOverlay\((\d+),(\d+),(\d+)/);
+    if(!ma)return;
+    const [,cy,cmo,cd2]=[...ma].map(Number);
+    const cdk=fdk(cy,cmo,cd2);
+    const cr=records[cdk]||[];
+    const sr=cr.find(r=>r.member==='son');
+    if(sr?.mood&&sr.mood<=2)cell.classList.add('warn-day');
+    if(sr?.mood&&sr.mood>=5)cell.classList.add('mania-day');
+    const cph=cyclePhase('dau1',new Date(cy,cmo,cd2));
+    if(cph==='pms'||cph==='period')cell.style.borderBottom='2px solid var(--dau1)';
+  });
+}
+function calNav(dir){calM+=dir;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderCal();}
+
+function showDayOverlay(y,m,d,key){
+  const recs=records[key]||[];const mn={dad:names.dad,mom:names.mom,dau1:names.dau1,son:names.son,dau2:names.dau2};
+  let html=`<div style="font-size:16px;font-weight:900;margin-bottom:12px;">${m+1}月${d}日（${WDAYS[new Date(y,m,d).getDay()]}）</div>`;
+  const ph1=cyclePhase('dau1',new Date(y,m,d));const ph2=cyclePhase('dau2',new Date(y,m,d));
+  if(ph1&&ph1!=='normal')html+=`<div class="abox abox-purple" style="margin-bottom:8px;">${phaseEmoji[ph1]} ${names.dau1}：${phaseJa[ph1]}</div>`;
+  if(ph2&&ph2!=='normal')html+=`<div class="abox abox-purple" style="margin-bottom:8px;">${phaseEmoji[ph2]} ${names.dau2}：${phaseJa[ph2]}</div>`;
+  if(!recs.length){html+='<div style="font-size:12px;font-weight:600;color:var(--ink3);">記録はありません</div>';}
+  else{
+    html+='<ul class="hist">';
+    recs.forEach(r=>{
+      const c={bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};const det=[];
+      if(r.sleep)det.push(`睡眠${r.sleep}h`);if(r.wake)det.push(`起床${r.wake}`);if(r.meds)det.push(`服薬:${r.meds}`);if(r.act)det.push(`活動:${r.act}`);if(r.stress)det.push(`ストレス:${r.stress}`);if(r.period&&r.period!=='none')det.push(`生理:${r.period}`);if(r.syms?.length)det.push(`[${r.syms.join('・')}]`);if(r.note)det.push(r.note);
+      html+=`<li class="hi"><span class="hi-d">${mn[r.member]||r.member}</span><span class="hi-b">${det.join(' ')}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg}">${r.mood}</span>`:''}</li>`;
+    });
+    html+='</ul>';
+  }
+  document.getElementById('day-overlay-body').innerHTML=html;document.getElementById('day-overlay').style.display='flex';
+}
+
+function openMember(key){
+  const c=mcfg()[key];
+  document.getElementById('mem-av').style.background=c.bg;document.getElementById('mem-av').textContent=c.emoji;document.getElementById('mem-title').textContent=c.name;
+  navTo('mem');const body=document.getElementById('mem-body');body.innerHTML='';
+  if(key==='dad')buildDad(body);else if(key==='mom')buildMom(body);else if(key==='dau1')buildDau1(body);else if(key==='son')buildSon(body);else if(key==='dau2')buildDau2(body);
+}
+
+function mkMoodRow(id,vn){
+  const ls=[['😢','1'],['😟','2'],['😐','3'],['😊','4'],['🤩','5']];
+  return`<div class="moodrow" id="${id}">${ls.map(([e,n],i)=>`<button class="mq" onclick="selMood('${id}','${vn}',${i+1},this)">${e}<br><span style="font-size:10px">${n}</span></button>`).join('')}</div>`;
+}
+function selMood(rowId,vn,val){_moods[vn]=val;document.querySelectorAll(`#${rowId} .mq`).forEach((b,i)=>{b.className='mq'+(i+1===val?` s${val}`:'');});}
+function mkChips(id,items){return`<div class="chips" id="${id}">${items.map(it=>`<button class="chip" onclick="togChip(this)">${it}</button>`).join('')}</div>`;}
+function togChip(el){el.classList.toggle('on');}
+function getChips(id){return[...document.querySelectorAll(`#${id} .chip.on`)].map(b=>b.textContent);}
+function mkTabs(items){return`<div class="tabs">${items.map((x,i)=>`<button class="tab${i===0?' on':''}" onclick="swTab(this,'${x.id}')">${x.label}</button>`).join('')}</div>`;}
+function swTab(btn,tid){btn.closest('.tabs').querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');btn.closest('.tabs').parentElement.querySelectorAll(':scope>div[id]').forEach(d=>{d.style.display=d.id===tid?'':'none';});}
+function svbtn(fn,msgId){return`<button class="btn btn-grad btn-full" style="margin-top:12px;" onclick="${fn}()">✨ 記録する</button><span class="saveok" id="${msgId}"></span>`;}
+function showSaved(id){const e=document.getElementById(id);if(e){e.textContent='保存しました ✓';setTimeout(()=>{if(e)e.textContent='';},2500);}}
+function mkAiWrap(id){return`<div class="ai-wrap" id="${id}" style="display:none;"><div class="ai-head">🌟 今日のアドバイス</div><div class="ai-body" id="${id}-body"></div></div>`;}
+
+// DAD
+function buildDad(body){
+  body.innerHTML=`${mkTabs([{id:'dad-rec',label:'記録'},{id:'dad-log',label:'ログ'},{id:'dad-tips',label:'ヒント'}])}
+  <div id="dad-rec">
+    <div class="card"><div class="card-body">
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('dad-mood','dad')}</div>
+      <div class="grid2"><div class="fg"><label>睡眠時間（h）</label><input type="number" id="dad-sleep" min="0" max="24" step=".5" placeholder="7"></div><div class="fg"><label>起床時刻</label><input type="text" id="dad-wake" placeholder="6:30"></div></div>
+      <div class="fg"><label>ストレス度</label><select id="dad-stress"><option value="">─</option><option value="low">低い</option><option value="mid">まあまあ</option><option value="high">高い</option><option value="very">かなり高い</option></select></div>
+      <div class="fg"><label>症状・様子</label>${mkChips('dad-syms',['疲れ','頭痛','肩こり','胃の不調','食欲なし','睡眠浅い','イライラ','落ち込み','飲酒多め','運動できた'])}</div>
+      <div class="fg"><label>メモ</label><textarea id="dad-note" placeholder="今日の様子..."></textarea></div>
+      ${svbtn('saveDad','dad-sv-msg')}
+    </div></div>
+    ${mkAiWrap('dad-ai')}
+  </div>
+  <div id="dad-log" style="display:none;"><div class="card"><div class="card-body"><div class="stats" id="dad-stats"></div><ul class="hist" id="dad-hist" style="margin-top:12px;"></ul></div></div></div>
+  <div id="dad-tips" style="display:none;"><div class="card"><div class="card-body" style="font-size:12px;font-weight:600;line-height:1.9;color:var(--ink2);">
+    <p style="margin-bottom:10px;"><strong style="color:var(--dad)">👨 父の役割</strong><br>家族全員の健康を管理するためにも、自分自身のケアが最重要です。</p>
+    <p style="margin-bottom:10px;"><strong>😴 睡眠を整える</strong><br>毎日同じ時間に寝起きする。7時間確保が理想。</p>
+    <p style="margin-bottom:10px;"><strong>💪 ストレス発散</strong><br>軽い運動・散歩・趣味の時間を意識的に作る。</p>
+    <p><strong>👂 家族との関係</strong><br>悩みを抱え込まず、妻や信頼できる人と話す。</p>
+  </div></div></div>`;
+  renderDadLog();
+}
+function saveDad(){
+  const dk=tdayK;const rec={member:'dad',ts:Date.now(),mood:_moods['dad']||null,sleep:document.getElementById('dad-sleep').value,wake:document.getElementById('dad-wake').value,stress:document.getElementById('dad-stress').value,syms:getChips('dad-syms'),note:document.getElementById('dad-note').value};
+  if(!records[dk])records[dk]=[];records[dk]=records[dk].filter(r=>!(r.member==='dad'&&Date.now()-r.ts<180000));records[dk].push(rec);saveAll();showSaved('dad-sv-msg');renderDadLog();renderHome();
+  showAI('dad-ai','dad-ai-body',genDadAdvice(rec));
+}
+function renderDadLog(){
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='dad'&&r.mood).map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  const moods=all.map(r=>r.mood);const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):'-';
+  const el=document.getElementById('dad-stats');if(el)el.innerHTML=`<div class="stat"><div class="stat-v" style="color:var(--dad)">${avg}</div><div class="stat-l">平均体調</div></div><div class="stat"><div class="stat-v">${all.filter(r=>r.syms?.includes('運動できた')).length}</div><div class="stat-l">運動日</div></div><div class="stat"><div class="stat-v">${all.length}</div><div class="stat-l">記録数</div></div>`;
+  const hl=document.getElementById('dad-hist');if(hl)hl.innerHTML=all.slice(0,12).map(r=>{const c={bg:moodBg[r.mood],fg:moodFg[r.mood]};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.stress?'ストレス:'+r.stress+' ':''}${r.syms?.join('・')||''} ${r.note||''}</span><span class="hi-s" style="background:${c.bg};color:${c.fg}">${r.mood}</span></li>`;}).join('');
+}
+
+// MOM
+const menoItems=[{l:'ほてり・のぼせ',s:[0,2,4,6]},{l:'寝汗',s:[0,2,4,6]},{l:'不眠',s:[0,2,4,6]},{l:'気分の落ち込み',s:[0,2,4,6]},{l:'イライラ・不安',s:[0,2,4,6]},{l:'集中力低下',s:[0,1,2,3]},{l:'疲労・だるさ',s:[0,1,2,3]},{l:'関節・筋肉痛',s:[0,1,2,3]},{l:'頭痛・動悸',s:[0,1,2,3]},{l:'膣の乾燥感',s:[0,1,2,3]}];
+const _meno={};
+function buildMom(body){
+  body.innerHTML=`${mkTabs([{id:'mom-rec',label:'記録'},{id:'mom-check',label:'更年期チェック'},{id:'mom-log',label:'ログ'}])}
+  <div id="mom-rec">
+    <div class="card"><div class="card-body">
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('mom-mood','mom')}</div>
+      <div class="fg"><label>症状</label>${mkChips('mom-syms',['ほてり・のぼせ','寝汗','不眠','イライラ','強いだるさ','頭痛','関節痛','もの忘れ','気分の落ち込み','動悸'])}</div>
+      <div class="grid2"><div class="fg"><label>生理の状態</label><select id="mom-period"><option value="">─</option><option value="normal">通常</option><option value="irregular">不規則</option><option value="heavy">量多め</option><option value="skipped">来なかった</option><option value="none">閉経後</option></select></div><div class="fg"><label>睡眠の質</label><select id="mom-sleep"><option value="">─</option><option value="good">良く眠れた</option><option value="ok">まあまあ</option><option value="bad">眠れなかった</option></select></div></div>
+      <div class="fg"><label>メモ</label><textarea id="mom-note"></textarea></div>
+      ${svbtn('saveMom','mom-sv-msg')}
+    </div></div>
+    ${mkAiWrap('mom-ai')}
+  </div>
+  <div id="mom-check" style="display:none;">
+    <div class="card"><div class="card-body">
+      <div style="font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:10px;">各症状の程度を選んでください</div>
+      <div id="mom-meno"></div>
+      <button class="btn btn-grad btn-full" style="margin-top:10px;" onclick="calcMeno()">スコアを計算する</button>
+      <div id="mom-meno-res" style="margin-top:10px;"></div>
+    </div></div>
+    ${mkAiWrap('mom-meno-ai')}
+  </div>
+  <div id="mom-log" style="display:none;"><div class="card"><div class="card-body"><ul class="hist" id="mom-hist"></ul></div></div></div>`;
+  buildMenoUI();renderMomLog();
+}
+function buildMenoUI(){const el=document.getElementById('mom-meno');if(!el)return;el.innerHTML=menoItems.map((it,i)=>`<div style="margin-bottom:9px;"><div style="font-size:11px;font-weight:800;margin-bottom:3px;color:var(--ink2);">${it.l}</div><div class="chips">${['なし','軽度','中等度','重度'].map((t,j)=>`<button class="chip mno-${i}" onclick="selMeno(${i},${j},this)">${t}</button>`).join('')}</div></div>`).join('');}
+function selMeno(i,j,btn){_meno[i]=j;document.querySelectorAll(`.mno-${i}`).forEach((b,k)=>b.classList.toggle('on',k===j));}
+function calcMeno(){
+  let tot=0;menoItems.forEach((it,i)=>tot+=it.s[_meno[i]||0]||0);
+  const el=document.getElementById('mom-meno-res');if(!el)return;
+  let cls,msg;
+  if(tot<15){cls='abox-green';msg=`スコア${tot}：症状は軽微です。生活習慣を続けてください。`;}
+  else if(tot<25){cls='abox-blue';msg=`スコア${tot}：更年期症状が見られます。大豆食品・運動・睡眠を意識して。婦人科相談も検討を。`;}
+  else if(tot<35){cls='abox-orange';msg=`スコア${tot}：症状が出ています。早めに婦人科・産婦人科を受診してください。`;}
+  else{cls='abox-red';msg=`スコア${tot}：症状が強い状態です。できるだけ早く婦人科を受診してください（HRT等有効な治療あり）。`;}
+  el.innerHTML=`<div class="abox ${cls}">${msg}</div>`;
+  showAI('mom-meno-ai','mom-meno-ai-body',genMenoAdvice(tot));
+}
+function saveMom(){
+  const dk=tdayK;const rec={member:'mom',ts:Date.now(),mood:_moods['mom']||null,syms:getChips('mom-syms'),period:document.getElementById('mom-period').value,sleep:document.getElementById('mom-sleep').value,note:document.getElementById('mom-note').value};
+  if(!records[dk])records[dk]=[];records[dk].push(rec);saveAll();showSaved('mom-sv-msg');renderMomLog();renderHome();
+  showAI('mom-ai','mom-ai-body',genMomAdvice(rec));
+}
+function renderMomLog(){
+  const el=document.getElementById('mom-hist');if(!el)return;
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='mom').map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  el.innerHTML=all.slice(0,15).map(r=>{const c={bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.period?'生理:'+r.period+' ':''}${r.syms?.join('・')||''} ${r.sleep?'睡眠:'+r.sleep:''} ${r.note||''}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg}">${r.mood}</span>`:''}</li>`;}).join('');
+}
+
+// DAU1
+function buildDau1(body){
+  const cyc=cycles.dau1;
+  body.innerHTML=`${mkTabs([{id:'d1-rec',label:'記録'},{id:'d1-cycle',label:'周期'},{id:'d1-log',label:'ログ'}])}
+  <div id="d1-rec">
+    <div id="d1-phase"></div>
+    <div class="card"><div class="card-body">
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('dau1-mood','dau1')}</div>
+      <div class="fg"><label>症状</label>${mkChips('d1-syms',['生理痛','頭痛','イライラ','お腹の張り','だるさ','経血多め','気分の落ち込み','眠気','腰痛'])}</div>
+      <div class="fg"><label>生理の状況</label><select id="d1-period"><option value="">─</option><option value="start">今日から開始</option><option value="ongoing">生理中</option><option value="end">今日終わった</option><option value="none">なし</option></select></div>
+      <div class="fg"><label>メモ</label><textarea id="d1-note" placeholder="気になること..."></textarea></div>
+      ${svbtn('saveDau1','d1-sv-msg')}
+    </div></div>
+    ${mkAiWrap('d1-ai')}
+  </div>
+  <div id="d1-cycle" style="display:none;">
+    <div class="card"><div class="card-body">
+      <div class="fg"><label>最終生理開始（月/日）</label><input type="text" id="d1-lp" value="${cyc.lp||''}" placeholder="3/15"></div>
+      <div class="grid2"><div class="fg"><label>周期（日）</label><input type="number" id="d1-cl" value="${cyc.len}" min="21" max="45"></div><div class="fg"><label>生理日数</label><input type="number" id="d1-pl" value="${cyc.plen}" min="2" max="10"></div></div>
+      <button class="btn btn-grad btn-full" onclick="saveDau1Cycle()">更新する</button>
+    </div></div>
+    <div class="card"><div class="card-body" id="d1-cyc-disp"></div></div>
+  </div>
+  <div id="d1-log" style="display:none;"><div class="card"><div class="card-body"><ul class="hist" id="d1-hist"></ul></div></div></div>`;
+  renderD1Phase();renderD1Cycle();renderD1Log();
+}
+function renderD1Phase(){
+  const el=document.getElementById('d1-phase');if(!el)return;
+  const ph=cyclePhase('dau1',TODAY);const cd=cycleDay('dau1',TODAY);const dtn=daysToNext('dau1',TODAY);
+  if(!ph){el.innerHTML='';return;}
+  const cls={period:'abox-blue',ovulate:'abox-gray',fertile:'abox-green',pms:'abox-purple',normal:'abox-green'};
+  el.innerHTML=`<div class="abox ${cls[ph]||'abox-gray'}" style="margin-bottom:0;">${phaseEmoji[ph]} 現在 <strong>第${cd}日目（${phaseJa[ph]}）</strong>　次の生理まで <strong>約${dtn}日</strong></div>`;
+}
+function saveDau1(){
+  const dk=tdayK;const period=document.getElementById('d1-period').value;
+  if(period==='start'){cycles.dau1.lp=`${TODAY.getMonth()+1}/${TODAY.getDate()}`;sv('fnCyc2',cycles);renderD1Phase();renderD1Cycle();}
+  const rec={member:'dau1',ts:Date.now(),mood:_moods['dau1']||null,period,syms:getChips('d1-syms'),note:document.getElementById('d1-note').value};
+  if(!records[dk])records[dk]=[];records[dk].push(rec);saveAll();showSaved('d1-sv-msg');renderD1Log();renderHome();
+  showAI('d1-ai','d1-ai-body',genDau1Advice(rec));
+}
+function saveDau1Cycle(){
+  cycles.dau1={lp:document.getElementById('d1-lp').value,len:+document.getElementById('d1-cl').value||28,plen:+document.getElementById('d1-pl').value||5};
+  sv('fnCyc2',cycles);renderD1Phase();renderD1Cycle();
+}
+function renderD1Cycle(){
+  const el=document.getElementById('d1-cyc-disp');if(!el)return;
+  const cyc=cycles.dau1;if(!cyc.lp){el.innerHTML='<div style="font-size:12px;font-weight:600;color:var(--ink3);">最終生理開始日を入力してください</div>';return;}
+  const cd=cycleDay('dau1',TODAY);const dtn=daysToNext('dau1',TODAY);
+  let html=`<div class="inforow" style="margin-bottom:10px;"><div class="infoc"><div class="infoc-v" style="color:var(--dau1)">${cd||'─'}</div><div class="infoc-l">第○日目</div></div><div class="infoc"><div class="infoc-v">${dtn!==null?dtn+'日':'─'}</div><div class="infoc-l">次の生理まで</div></div><div class="infoc"><div class="infoc-v">${cyc.len}日</div><div class="infoc-l">周期</div></div></div><div style="font-size:11px;font-weight:700;color:var(--ink3);margin-bottom:4px;">今後28日</div><div class="cyc28">`;
+  for(let i=0;i<28;i++){const dt=new Date(TODAY.getTime()+i*86400000);const ph=cyclePhase('dau1',dt);const cls=ph==='period'?'cc-p':ph==='ovulate'?'cc-o':ph==='fertile'?'cc-f':ph==='pms'?'cc-pms':'cc-n';html+=`<div class="cc ${cls}${i===0?' cc-today':''}">${dt.getDate()}</div>`;}
+  html+=`</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:10px;font-weight:700;color:var(--ink3);"><span>🌸生理</span><span>⭕排卵</span><span>🌿排卵期</span><span>🌀PMS</span></div>`;
+  el.innerHTML=html;
+}
+function renderD1Log(){
+  const el=document.getElementById('d1-hist');if(!el)return;
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='dau1').map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  el.innerHTML=all.slice(0,15).map(r=>{const c={bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.period?phaseJa[r.period]||r.period+' ':''} ${r.syms?.join('・')||''} ${r.note||''}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg}">${r.mood}</span>`:''}</li>`;}).join('');
+}
+
+// SON
+function buildSon(body){
+  const med=medMemo?`<div class="card"><div class="card-body"><div class="abox abox-gray" style="margin-bottom:0;font-size:11px;">📋 ${medMemo}</div></div></div>`:'';
+  body.innerHTML=`${mkTabs([{id:'son-rec',label:'記録'},{id:'son-log',label:'ログ'},{id:'son-ctrl',label:'ポイント'}])}
+  <div id="son-rec">
+    ${med}<div id="son-alerts2"></div>
+    <div class="card"><div class="card-body">
+      <div class="fg"><label>気分スコア</label>${mkMoodRow('son-mood','son')}</div>
+      <div class="grid2"><div class="fg"><label>睡眠時間（h）</label><input type="number" id="son-sleep" min="0" max="24" step=".5" placeholder="8"></div><div class="fg"><label>起床時刻</label><input type="text" id="son-wake" placeholder="7:30"></div></div>
+      <div class="fg"><label>服薬</label><select id="son-meds"><option value="">─</option><option value="ok">飲んだ</option><option value="forget">忘れた</option><option value="refused">拒否した</option><option value="partial">一部だけ</option></select></div>
+      <div class="fg"><label>活動量</label><select id="son-act"><option value="">─</option><option value="low">少ない（ほぼ横になっている）</option><option value="normal">普通</option><option value="high">活発</option><option value="hyper">異常に活発・多弁（要注意）</option></select></div>
+      <div class="fg"><label>症状・様子</label>${mkChips('son-syms',['朝起きられない','立ちくらみ','頭痛','倦怠感','食欲なし','過食','イライラ','落ち込み','多弁・多動','登校できず','自傷の懸念'])}</div>
+      <div class="fg"><label>メモ</label><textarea id="son-note" placeholder="様子・会話・気になったことなど..."></textarea></div>
+      ${svbtn('saveSon','son-sv-msg')}
+    </div></div>
+    ${mkAiWrap('son-ai')}
+  </div>
+  <div id="son-log" style="display:none;"><div class="card"><div class="card-body"><div class="stats" id="son-stats"></div><div style="margin-top:10px;"><div style="font-size:11px;font-weight:800;color:var(--ink3);margin-bottom:6px;">気分の波（直近14日）</div><div class="wave-bar" id="son-wave"></div></div><ul class="hist" id="son-hist" style="margin-top:12px;"></ul></div></div></div>
+  <div id="son-ctrl" style="display:none;"><div class="card"><div class="card-body" style="font-size:12px;font-weight:600;line-height:1.9;color:var(--ink2);">
+    <p style="margin-bottom:10px;"><strong style="color:var(--son)">① 睡眠を崩さない（最重要）</strong><br>毎日同じ時間に寝る・起きる。夜更かしを避ける。睡眠の乱れ＝気分の波の引き金になりやすい。</p>
+    <p style="margin-bottom:10px;"><strong>② 躁のサインを家族で共有</strong><br>・急にやたら元気　・しゃべりすぎる<br>・イライラしやすい　・無謀なことをやりたがる</p>
+    <p style="margin-bottom:10px;"><strong>③ うつの時は休ませる判断</strong><br>無理に学校へ行かせない日があってもいい。エネルギー回復を優先。</p>
+    <p style="margin-bottom:10px;"><strong>④ 通院は安定してても続ける</strong><br>調子いい時やめたくなるけど、再発予防に継続が大事。</p>
+    <p><strong>⑤ 家族の関わり方</strong><br>良い悪いで評価しない。「状態」として見る。</p>
+  </div></div></div>`;
+  renderSonAlerts2();renderSonLog();
+}
+function saveSon(){
+  const dk=tdayK;const rec={member:'son',ts:Date.now(),mood:_moods['son']||null,sleep:document.getElementById('son-sleep').value,wake:document.getElementById('son-wake').value,meds:document.getElementById('son-meds').value,act:document.getElementById('son-act').value,syms:getChips('son-syms'),note:document.getElementById('son-note').value};
+  if(!records[dk])records[dk]=[];records[dk]=records[dk].filter(r=>!(r.member==='son'&&Date.now()-r.ts<180000));records[dk].push(rec);saveAll();showSaved('son-sv-msg');renderSonAlerts2();renderSonLog();renderHome();
+  showAI('son-ai','son-ai-body',genSonAdvice(rec));
+}
+function renderSonAlerts2(){const el=document.getElementById('son-alerts2');if(!el)return;el.innerHTML=getSonAlerts().map(a=>`<div class="abox abox-${a.cls}" style="margin-bottom:8px;">${a.t}</div>`).join('');}
+function renderSonLog(){
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='son'&&r.mood).map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  const moods=all.map(r=>r.mood);const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):'-';const mOk=all.filter(r=>r.meds==='ok').length;
+  const el=document.getElementById('son-stats');if(el)el.innerHTML=`<div class="stat"><div class="stat-v" style="color:var(--son)">${avg}</div><div class="stat-l">平均気分</div></div><div class="stat"><div class="stat-v">${mOk}</div><div class="stat-l">服薬OK</div></div><div class="stat"><div class="stat-v">${all.length}</div><div class="stat-l">記録数</div></div>`;
+  const wave=document.getElementById('son-wave');
+  if(wave){wave.innerHTML='';for(let i=13;i>=0;i--){const d=new Date(TODAY);d.setDate(d.getDate()-i);const dk2=fdk(d.getFullYear(),d.getMonth(),d.getDate());const r=(records[dk2]||[]).find(r=>r.member==='son');const sc=r?.mood||0;const bar=document.createElement('div');bar.className='wbar';bar.style.cssText=`height:${sc?sc/5*100:5}%;background:${sc?moodBg[sc]:'var(--surface2)'};border:2px solid ${sc?moodFg[sc]:'var(--border)'};`;wave.appendChild(bar);}}
+  const hl=document.getElementById('son-hist');if(hl)hl.innerHTML=all.slice(0,15).map(r=>{const c={bg:moodBg[r.mood],fg:moodFg[r.mood]};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.meds?'服薬:'+r.meds+' ':''}睡眠${r.sleep||'?'}h${r.act?' 活動:'+r.act:''}${r.syms?.length?' ['+r.syms.join('・')+']':''} ${r.note||''}</span><span class="hi-s" style="background:${c.bg};color:${c.fg}">${r.mood}</span></li>`;}).join('');
+}
+
+// DAU2
+function buildDau2(body){
+  const cyc=cycles.dau2||{lp:null,len:28,plen:5};
+  body.innerHTML=`${mkTabs([{id:'d2-rec',label:'記録'},{id:'d2-cycle',label:'周期設定'},{id:'d2-log',label:'ログ'}])}
+  <div id="d2-rec">
+    <div id="d2-phase"></div>
+    <div class="card"><div class="card-body">
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('dau2-mood','dau2')}</div>
+      <div class="fg"><label>様子・症状</label>${mkChips('d2-syms',['頭痛','腹痛','だるさ','食欲なし','元気がない','学校いやそう','おりもの','生理っぽい症状','初経が来た'])}</div>
+      <div class="fg"><label>生理の状況</label><select id="d2-period"><option value="">─</option><option value="start">今日から開始</option><option value="ongoing">生理中</option><option value="end">終わった</option><option value="none">なし</option></select></div>
+      <div class="fg"><label>メモ</label><textarea id="d2-note" placeholder="今日の様子..."></textarea></div>
+      ${svbtn('saveDau2','d2-sv-msg')}
+    </div></div>
+    ${mkAiWrap('d2-ai')}
+  </div>
+  <div id="d2-cycle" style="display:none;">
+    <div class="card"><div class="card-body">
+      <div class="abox abox-blue" style="margin-bottom:10px;">初経前後の可能性あり。生理が始まったら下記に記録してください。</div>
+      <div class="fg"><label>最終生理開始（月/日）</label><input type="text" id="d2-lp" value="${cyc.lp||''}" placeholder="未設定"></div>
+      <div class="grid2"><div class="fg"><label>周期（日）</label><input type="number" id="d2-cl" value="${cyc.len}" min="21" max="60"></div><div class="fg"><label>生理日数</label><input type="number" id="d2-pl" value="${cyc.plen}" min="2" max="10"></div></div>
+      <button class="btn btn-grad btn-full" onclick="saveDau2Cycle()">更新する</button>
+    </div></div>
+    <div class="card" id="d2-cyc-disp"><div class="card-body" style="font-size:12px;font-weight:600;color:var(--ink3);">初経後に設定してください</div></div>
+  </div>
+  <div id="d2-log" style="display:none;"><div class="card"><div class="card-body"><ul class="hist" id="d2-hist"></ul></div></div></div>`;
+  renderD2Phase();if(cyc.lp)renderD2Cycle();renderD2Log();
+}
+function renderD2Phase(){
+  const el=document.getElementById('d2-phase');if(!el)return;const cyc=cycles.dau2;if(!cyc?.lp){el.innerHTML='';return;}
+  const ph=cyclePhase('dau2',TODAY);const cd=cycleDay('dau2',TODAY);const dtn=daysToNext('dau2',TODAY);if(!ph){el.innerHTML='';return;}
+  const cls={period:'abox-blue',pms:'abox-purple',normal:'abox-green',ovulate:'abox-gray',fertile:'abox-green'};
+  el.innerHTML=`<div class="abox ${cls[ph]||'abox-gray'}" style="margin-bottom:0;">${phaseEmoji[ph]} 第${cd}日目（${phaseJa[ph]}）　次の生理まで約${dtn}日</div>`;
+}
+function saveDau2(){
+  const dk=tdayK;const period=document.getElementById('d2-period').value;
+  if(period==='start'){if(!cycles.dau2)cycles.dau2={len:28,plen:5};cycles.dau2.lp=`${TODAY.getMonth()+1}/${TODAY.getDate()}`;sv('fnCyc2',cycles);renderD2Phase();}
+  const rec={member:'dau2',ts:Date.now(),mood:_moods['dau2']||null,period,syms:getChips('d2-syms'),note:document.getElementById('d2-note').value};
+  if(!records[dk])records[dk]=[];records[dk].push(rec);saveAll();showSaved('d2-sv-msg');renderD2Log();renderHome();
+  showAI('d2-ai','d2-ai-body',genDau2Advice(rec));
+}
+function saveDau2Cycle(){
+  if(!cycles.dau2)cycles.dau2={};Object.assign(cycles.dau2,{lp:document.getElementById('d2-lp').value,len:+document.getElementById('d2-cl').value||28,plen:+document.getElementById('d2-pl').value||5});
+  sv('fnCyc2',cycles);renderD2Phase();renderD2Cycle();
+}
+function renderD2Cycle(){
+  const el=document.getElementById('d2-cyc-disp');if(!el)return;const cyc=cycles.dau2;if(!cyc?.lp)return;
+  el.innerHTML=`<div class="card-body"><div class="cyc28">${Array.from({length:28},(_,i)=>{const dt=new Date(TODAY.getTime()+i*86400000);const ph=cyclePhase('dau2',dt);const cls=ph==='period'?'cc-p':ph==='ovulate'?'cc-o':ph==='fertile'?'cc-f':ph==='pms'?'cc-pms':'cc-n';return`<div class="cc ${cls}${i===0?' cc-today':''}">${dt.getDate()}</div>`;}).join('')}</div></div>`;
+}
+function renderD2Log(){
+  const el=document.getElementById('d2-hist');if(!el)return;
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='dau2').map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  el.innerHTML=all.slice(0,15).map(r=>{const c={bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.syms?.join('・')||''} ${r.note||''}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg}">${r.mood}</span>`:''}</li>`;}).join('');
+}
+
+// SETTINGS
+function loadSettingsUI(){document.getElementById('s-dad').value=names.dad;document.getElementById('s-mom').value=names.mom;document.getElementById('s-dau1').value=names.dau1;document.getElementById('s-son').value=names.son;document.getElementById('s-dau2').value=names.dau2;document.getElementById('s-son-med').value=medMemo;}
+function saveNames(){names={dad:document.getElementById('s-dad').value||'父',mom:document.getElementById('s-mom').value||'母',dau1:document.getElementById('s-dau1').value||'長女',son:document.getElementById('s-son').value||'息子',dau2:document.getElementById('s-dau2').value||'次女'};sv('fnNames3',names);const el=document.getElementById('s-msg');el.textContent='保存しました ✓';setTimeout(()=>el.textContent='',2000);renderHome();}
+function saveMedMemo(){medMemo=document.getElementById('s-son-med').value;sv('fnMed',medMemo);const el=document.getElementById('s-med-msg');el.textContent='保存しました ✓';setTimeout(()=>el.textContent='',2000);}
+function exportData(){const blob=new Blob([JSON.stringify({records,cycles,names,medMemo},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`family-note-${tdayK}.json`;a.click();}
+function clearAll(){if(!confirm('全データを消去します。よろしいですか？'))return;localStorage.clear();location.reload();}
+
+// ════════ 疑似AIエンジン ════════
+const FOODS={
+  energy:['豚汁＋ご飯','鶏むね肉のレモン蒸し','鮭の塩焼き＋ほうれん草のおひたし','豆腐ハンバーグ','肉じゃが'],
+  iron:['ほうれん草と豚肉の炒め物','あさりの味噌汁','小松菜と油揚げの煮浸し','ひじきの煮物','レバーの甘辛煮'],
+  calm:['豆腐の味噌汁＋納豆ご飯','卵雑炊','温かいうどん','鶏ささみのサラダ','バナナとヨーグルト'],
+  hormone:['豆乳鍋','納豆ご飯＋豆腐の味噌汁','豆乳スープ','えだまめとチーズのサラダ','きな粉ヨーグルト'],
+  growth:['牛乳チャーハン','小魚と野菜の炒め物','チーズトースト＋野菜スープ','鮭おにぎり＋具だくさん味噌汁','ヨーグルト＋バナナ'],
+};
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+
+function showAI(wrapId,bodyId,text){
+  const wrap=document.getElementById(wrapId);const body=document.getElementById(bodyId);if(!wrap||!body)return;
+  wrap.style.display='';body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  setTimeout(()=>{body.textContent='';let i=0;const t=setInterval(()=>{if(i<text.length){body.textContent+=text[i++];}else clearInterval(t);},16);},900);
+}
+
+function genDadAdvice(rec){
+  const {mood,stress,syms=[]}=rec;let a='';
+  if(stress==='very'||stress==='high'){a+=`ストレスが高い状態ですね。今夜は「何もしない時間」を30分意識して作ってみてください。`;}
+  else if(mood&&mood<=2){a+=`疲れが出ているようです。今日は無理せず早めに休むのが一番です。`;}
+  else if(syms.includes('運動できた')){a+=`運動できた日は体も心もリセットされますね。この調子を続けていきましょう！`;}
+  else{a+=`${names.dad}さん、今日もお疲れさまです。家族を支えるためにも自分のケアを忘れずに。`;}
+  a+=`\n\n今夜のおすすめ：${pick(stress==='very'||stress==='high'?FOODS.calm:FOODS.energy)}。`;
+  if(syms.includes('肩こり'))a+=`\n肩こりには入浴後の軽いストレッチが効果的です。`;
+  if(syms.includes('飲酒多め'))a+=`\n今夜はお酒を控えて、温かいお茶や白湯にするといい睡眠につながります。`;
+  return a.trim();
+}
+function genMomAdvice(rec){
+  const {syms=[],sleep}=rec;let a='';
+  if(syms.includes('ほてり・のぼせ')){a+=`ほてりがあるときは、大豆イソフラボン（豆腐・納豆・豆乳）を意識して摂ると◎。`;}
+  else if(syms.includes('不眠')||sleep==='bad'){a+=`眠れない夜は、寝る1時間前にスマホを手放して、ぬるめのお風呂に入ってみてください。`;}
+  else if(syms.includes('イライラ')){a+=`気持ちが張り詰めているときは深呼吸3回。「今日しんどい」と一言言えると楽になります。`;}
+  else{a+=`${names.mom}さん、毎日の家事・育児・自分の体のケアをありがとうございます。`;}
+  a+=`\n\n今日のおすすめ：${pick(FOODS.hormone)}。イソフラボンが体を整えてくれます。`;
+  return a.trim();
+}
+function genMenoAdvice(score){
+  if(score<15)return`スコアが低く良い状態です！この生活習慣を維持しましょう。\n大豆食品・適度な運動・十分な睡眠の3つが更年期の味方です。\n\nおすすめ：${pick(FOODS.hormone)}`;
+  if(score<25)return`更年期の症状が出始めているサインかもしれません。\n\n①大豆製品を毎日少しずつ（豆腐・納豆・豆乳）\n②ウォーキングなど軽い運動を週3回\n③パートナーに体調を伝えておくと理解してもらいやすくなります。\n\nおすすめ：${pick(FOODS.hormone)}`;
+  if(score<35)return`症状がかなり出ています。婦人科・産婦人科への相談をおすすめします。\nHRT（ホルモン補充療法）など効果的な治療があります。一人で抱え込まず、家族にも今の状態を話してみてください。`;
+  return`症状が強い状態です。できるだけ早く婦人科を受診してください。\nHRTは症状改善に非常に有効です。まず受診して専門家に相談しましょう。`;
+}
+function genDau1Advice(rec){
+  const ph=cyclePhase('dau1',TODAY);const {syms=[]}=rec;let a='';
+  if(ph==='period'){a+=`生理中は無理しなくてOKです。鉄分が失われる時期なので意識して摂りましょう。`;if(syms.includes('生理痛'))a+=`\n痛みが強いときは温かい飲み物とカイロで腹部を温めると楽になります。`;a+=`\n\n今日のおすすめ：${pick(FOODS.iron)}。`;}
+  else if(ph==='pms'){a+=`生理前でイライラや体のだるさが出やすい時期です。無理に頑張りすぎず、体を温める食事を心がけて。\n\n今日のおすすめ：${pick(FOODS.calm)}。`;}
+  else if(ph==='ovulate'){a+=`排卵前後で体に変化が出やすい時期です。いつもより睡眠を1時間多めに取れると◎。\n\n今日のおすすめ：${pick(FOODS.energy)}。`;}
+  else{a+=`体調が安定しやすい時期です。この時期に勉強や運動など、やりたいことを集中してやるのがおすすめです。\n\n今日のおすすめ：${pick(FOODS.energy)}。`;}
+  return a.trim();
+}
+function genSonAdvice(rec){
+  const {mood,meds,act,syms=[]}=rec;
+  if(syms.includes('自傷の懸念'))return`⚠️ 自傷の懸念が記録されています。今すぐ${names.son}さんの様子を確認してください。必要であれば主治医・相談機関に連絡を。`;
+  if(act==='hyper')return`⚡ 活動量が異常に高い状態です。躁のサインの可能性があります。\n\n①今夜は早めに寝かせる\n②刺激を減らす（スマホ・ゲームを制限）\n③主治医に連絡する準備を\n\n本人を責めず「今日は休もうか」と声をかけてあげてください。`;
+  if(mood&&mood<=2)return`気分が低い状態です。今日は学校を休んでもOKです。\n\nエネルギーが回復するまでゆっくり休むことが最優先。「ゆっくりでいいよ」と伝えてあげてください。\n\n今日のおすすめ：${pick(FOODS.calm)}。`;
+  if(meds==='forget'||meds==='refused')return`今日は服薬ができていません。明日は飲みやすいタイミングを一緒に確認しましょう。\n「なんで飲まないの」より「明日一緒に確認しよう」の声かけを。\n\n今日のおすすめ：${pick(FOODS.energy)}。`;
+  if(mood&&mood>=4)return`今日は調子が良さそうです！\n\nただし急に元気すぎる・しゃべりすぎるなどのサインには注意してください。良い状態を穏やかにキープするのが目標です。\n\n今日のおすすめ：${pick(FOODS.energy)}。`;
+  return`${names.son}さんの記録をつけてくれてありがとうございます。毎日記録することが状態把握の一番の近道です。\n\n今日のおすすめ：${pick(FOODS.energy)}。`;
+}
+function genDau2Advice(rec){
+  const {syms=[],mood}=rec;
+  if(syms.includes('初経が来た'))return`初経が来たんですね！体の大きな変化です。不安や戸惑いがあるのは当然と伝えてあげてください。\n\nこれから生理周期の記録をつけ始めましょう。最初は不規則でも問題ありません。`;
+  if(syms.includes('生理っぽい症状')||syms.includes('おりもの'))return`初経が近いサインかもしれません。生理用品を準備しておくと安心です。学校のカバンにも1枚入れておきましょう。`;
+  if(syms.includes('学校いやそう'))return`学校に気が乗らない様子ですね。成長期は体も心も揺れやすい時期です。\n「何かあった？」と聞くより「今日どうだった？」と軽く話しかけてみてください。\n\n今日のおすすめ：${pick(FOODS.growth)}。`;
+  if(mood&&mood<=2)return`体調が優れない様子です。成長期なので無理は禁物。今日はゆっくり休ませてあげてください。\n\n今日のおすすめ：${pick(FOODS.growth)}。`;
+  return`成長期のこの時期はカルシウムと鉄分が特に大切です。毎日の食事で意識して摂りましょう。\n\n今日のおすすめ：${pick(FOODS.growth)}。`;
+}
+
+function askAI(){
+  const q=document.getElementById('ai-q').value.trim();if(!q){alert('状況を入力してください');return;}
+  const out=document.getElementById('ai-out');const body=document.getElementById('ai-body');
+  out.style.display='';body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const r7=last7('son');const moods=r7.map(x=>x.mood).filter(Boolean);const sonAvg=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:null;
+  const ph1=cyclePhase('dau1',TODAY);const ph2=cyclePhase('dau2',TODAY);
+  const kw=s=>q.includes(s);let advice='';
+  if(kw('息子')||kw(names.son)){
+    if(kw('気分')||kw('しんどい')||kw('低')||kw('つらい')){
+      if(sonAvg&&sonAvg<=2.5){advice=`${names.son}さんの気分が低い状態が続いていますね。今は無理に動かそうとせず、静かに寄り添うことが大切です。\n\n「何もしなくていい日」を作り、消化の良い食事（${pick(FOODS.calm)}）で体を支えてあげてください。主治医への報告も検討を。`;}
+      else{advice=`今日は「ゆっくり休んでね」の一言が一番の薬です。\n\n夕食は${pick(FOODS.calm)}などのやさしい食事がおすすめです。`;}
+    }else if(kw('薬')||kw('服薬')){advice=`服薬管理は気長に続けることが大切です。飲み忘れが続く場合は、薬をよく見える場所に置く工夫を。\n\n「なんで飲まないの」より「一緒に確認しよう」の声かけが効果的です。`;}
+    else{advice=`${names.son}さんの状態を毎日記録されているのは素晴らしいことです。記録が続くほど、波のパターンが見えてきます。\n\n今日のおすすめ：${pick(FOODS.energy)}。`;}
+  }else if(kw('夕食')||kw('ご飯')||kw('食事')||kw('何作')||kw('メニュー')||kw('献立')){
+    if(ph1==='period'){advice=`今日は${names.dau1}さんの生理中ですね。鉄分補給を意識した食事がおすすめです。\n\n今夜のおすすめ：${pick(FOODS.iron)}。家族みんなにやさしい一品です。`;}
+    else if(ph1==='pms'){advice=`${names.dau1}さんがPMS期なので、体を温める食事がおすすめです。\n\n今夜のおすすめ：${pick(FOODS.calm)}。刺激物は控えめに。`;}
+    else{advice=`今夜のおすすめ：${pick(FOODS.energy)}。\n\n栄養バランスも◎です。食後は温かいお茶でのんびりタイムを。`;}
+  }else if(kw('妻')||kw('母')||kw('ママ')||kw(names.mom)||kw('しんどそう')){
+    advice=`${names.mom}さんが体調不良のときは、無理に動かさないことが一番です。\n\n①家事を1つ代わりにやる\n②「何かしてほしいことある？」と聞く\n③大豆食品を夕食に取り入れる\n\n今夜のおすすめ：${pick(FOODS.hormone)}。`;
+  }else if(kw('疲れ')||kw('ストレス')||kw('しんどい')){
+    advice=`家族全員のケアをしながら、自分も疲れていることを忘れないでください。\n\n今夜は「頑張らない夕食」で。${pick(FOODS.calm)}なら短時間で作れて体にやさしいです。\n\n食後に5分だけ、何もしない時間を作ってみてください。`;
+  }else{
+    const ci=ph1&&ph1!=='normal'?`${names.dau1}さんは${phaseJa[ph1]}中。`:'';
+    advice=`${ci}${sonAvg?names.son+'さんの直近7日平均気分'+sonAvg.toFixed(1)+'/5。':''}\n\n今日のおすすめ食事：${pick(FOODS.energy)}。\n\n家族それぞれのペースを大切に、今日も無理せず過ごしてください。`;
+  }
+  setTimeout(()=>{body.textContent='';let i=0;const t=setInterval(()=>{if(i<advice.length){body.textContent+=advice[i++];}else clearInterval(t);},16);},900);
+}
+
+// ════ ストリーク ════
+function calcStreak(){
+  let streak=0;
+  for(let i=0;i<30;i++){
+    const d=new Date(TODAY);d.setDate(d.getDate()-i);
+    const dk=fdk(d.getFullYear(),d.getMonth(),d.getDate());
+    const recs=records[dk]||[];
+    if(recs.length>0)streak++;else if(i>0)break;
+  }
+  return streak;
+}
+function renderStreak(){
+  const el=document.getElementById('home-streak');if(!el)return;
+  const s=calcStreak();
+  if(s<2){el.innerHTML='';return;}
+  const dots=Array.from({length:Math.min(s,7)},(_,i)=>`<div class="streak-dot ok"></div>`).join('');
+  el.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;gap:6px;"><div class="streak-bar">${dots}</div><span class="streak-info">🔥 ${s}日連続記録中！</span></div>`;
+}
+// streak & graph are called directly inside renderHome below
+
+// ════ クイック記録 ════
+let _quickKey=null;
+function openQuick(key){
+  const c=mcfg()[key];
+  _quickKey=key;
+  const nm=document.getElementById('quick-name');nm.textContent=c.emoji+' '+c.name;nm.style.color=c.fg;
+  const ms=document.getElementById('quick-moods');
+  ms.innerHTML=['😢','😟','😐','😊','🤩'].map((e,i)=>`<button class="qm" onclick="saveQuick(${i+1})">${e}</button>`).join('');
+  document.getElementById('quick-modal').style.display='flex';
+}
+function saveQuick(score){
+  if(!_quickKey)return;
+  const dk=tdayK;
+  const rec={member:_quickKey,ts:Date.now(),mood:score,_quick:true};
+  if(!records[dk])records[dk]=[];
+  const recent=records[dk].filter(r=>r.member===_quickKey&&r._quick&&Date.now()-r.ts<3600000);
+  if(recent.length)records[dk]=records[dk].filter(r=>!(r.member===_quickKey&&r._quick&&Date.now()-r.ts<3600000));
+  records[dk].push(rec);saveAll();closeQuick();renderHome();
+}
+function closeQuick(){document.getElementById('quick-modal').style.display='none';_quickKey=null;}
+
+// ════ ロングプレス ════
+function addLongPress(el,cb){
+  let timer=null;
+  el.addEventListener('touchstart',()=>{el.classList.add('pressing');timer=setTimeout(()=>{el.classList.remove('pressing');cb();},600);},{passive:true});
+  el.addEventListener('touchend',()=>{clearTimeout(timer);el.classList.remove('pressing');});
+  el.addEventListener('touchcancel',()=>{clearTimeout(timer);el.classList.remove('pressing');});
+  el.addEventListener('mousedown',()=>{el.classList.add('pressing');timer=setTimeout(()=>{el.classList.remove('pressing');cb();},600);});
+  el.addEventListener('mouseup',()=>{clearTimeout(timer);el.classList.remove('pressing');});
+  el.addEventListener('mouseleave',()=>{clearTimeout(timer);el.classList.remove('pressing');});
+}
+
+// ════ グラフ ════
+function renderGraph(){
+  const body=document.getElementById('graph-body');if(!body)return;
+  const members=[
+    {key:'dad',emoji:'👨',color:'var(--dad)',label:names.dad},
+    {key:'mom',emoji:'👩',color:'var(--mom)',label:names.mom},
+    {key:'dau1',emoji:'💜',color:'var(--dau1)',label:names.dau1,cycle:true},
+    {key:'son',emoji:'💚',color:'var(--son)',label:names.son,son:true},
+    {key:'dau2',emoji:'🧡',color:'var(--dau2)',label:names.dau2},
+  ];
+  let html='';
+  members.forEach(m=>{
+    const data=[];
+    for(let i=13;i>=0;i--){
+      const d=new Date(TODAY);d.setDate(d.getDate()-i);
+      const dk=fdk(d.getFullYear(),d.getMonth(),d.getDate());
+      const recs=(records[dk]||[]).filter(r=>r.member===m.key);
+      const mood=recs.length?recs[recs.length-1].mood||0:0;
+      const ph=m.cycle?cyclePhase('dau1',d):m.key==='dau2'?cyclePhase('dau2',d):null;
+      const isPMS=ph==='pms'||ph==='period';
+      const isHyper=m.son&&mood>=4.5;
+      const isLow=m.son&&mood>0&&mood<=2;
+      data.push({d,mood,isPMS,isHyper,isLow,dk});
+    }
+    const warnings=data.filter(x=>x.isLow||x.isHyper);
+    const hasPMS=data.some(x=>x.isPMS);
+    html+=`<div class="graph-member">`;
+    html+=`<div class="graph-label"><span style="color:${m.color}">${m.emoji} ${m.label}</span>`;
+    if(warnings.length)html+=`<span style="font-size:10px;color:var(--red);font-weight:700;">⚠ 要注意${warnings.length}日</span>`;
+    if(hasPMS&&m.cycle)html+=`<span style="font-size:10px;color:var(--dau1);font-weight:700;">🌀 PMS期あり</span>`;
+    html+=`</div>`;
+    html+=`<div class="graph-bars">`;
+    data.forEach(x=>{
+      const h=x.mood?Math.round(x.mood/5*100):4;
+      const bg=x.mood?moodBg[x.mood]:'var(--surface2)';
+      const border=x.mood?moodFg[x.mood]:'var(--border)';
+      let cls='gb';if(x.isLow)cls+=' warn';if(x.isHyper)cls+=' mania';
+      const tip=x.isPMS?'🌀':x.isLow?'💧':x.isHyper?'⚡':'';
+      html+=`<div class="${cls}" style="height:${h}%;background:${bg};border:1.5px solid ${border};">${tip?`<div class="gb-tip">${tip}</div>`:''}</div>`;
+    });
+    html+=`</div>`;
+    html+=`<div class="graph-xaxis">`;
+    data.forEach((x,i)=>{
+      const lbl=i===0?'14日前':i===13?'今日':i%7===0?`${14-i}前`:'';
+      html+=`<div class="gx">${lbl}</div>`;
+    });
+    html+=`</div>`;
+    // 要注意期間サマリー
+    if(m.son){
+      const low3=[];let cnt=0;
+      data.forEach((x,i)=>{if(x.isLow){cnt++;}else{if(cnt>=3)low3.push(cnt);cnt=0;}});
+      if(cnt>=3)low3.push(cnt);
+      if(low3.length)html+=`<div class="warn-zone">💧 気分スコア低い日が${low3.join('・')}日間続きました。休む判断を検討してください。</div>`;
+    }
+    html+=`</div>`;
+  });
+  body.innerHTML=html;
+  // Gemini desc update
+  const desc=document.getElementById('gemini-desc');
+  if(desc)desc.textContent='今日の家族の状況をまとめてGeminiに送ります。ボタンを押すとクリップボードにコピーしてGeminiを開きます。';
+}
+
+// ════ LINE・共有テキスト生成 ════
+function buildShareText(){
+  const d=TODAY;
+  const dateStr=`${d.getMonth()+1}月${d.getDate()}日（${WDAYS[d.getDay()]}）`;
+  const ph1=cyclePhase('dau1',TODAY);const ph2=cyclePhase('dau2',TODAY);
+  const r7son=last7('son');
+  const smds=r7son.map(x=>x.mood).filter(Boolean);
+  const sonAvg=smds.length?(smds.reduce((a,b)=>a+b,0)/smds.length).toFixed(1):null;
+  const sonMedFail=r7son.filter(r=>r.meds==='forget'||r.meds==='refused').length;
+  const todayRecs=records[tdayK]||[];
+  const moodEmoji=['','😢','😟','😐','😊','🤩'];
+  const lines=[];
+  lines.push(`🏠 家族ノート ${dateStr}`);
+  lines.push('');
+  const order=['dad','mom','dau1','son','dau2'];
+  const emojis={dad:'👨',mom:'👩',dau1:'💜',son:'💚',dau2:'🧡'};
+  const labels={dad:names.dad,mom:names.mom,dau1:names.dau1,son:names.son,dau2:names.dau2};
+  order.forEach(key=>{
+    const recs=todayRecs.filter(r=>r.member===key);
+    if(!recs.length){
+      lines.push(`${emojis[key]}${labels[key]}：未記録`);
+      return;
+    }
+    const r=recs[recs.length-1];
+    const parts=[];
+    if(r.mood)parts.push(`気分${moodEmoji[r.mood]}${r.mood}`);
+    if(r.sleep)parts.push(`睡眠${r.sleep}h`);
+    if(r.meds&&r.meds!=='ok')parts.push(`服薬${r.meds==='forget'?'⚠忘れ':r.meds==='refused'?'⚠拒否':r.meds}`);
+    if(r.stress&&(r.stress==='high'||r.stress==='very'))parts.push(`ストレス高め`);
+    if(r.syms?.length)parts.push(r.syms.slice(0,2).join('・'));
+    if(r.note)parts.push(r.note.slice(0,20));
+    lines.push(`${emojis[key]}${labels[key]}：${parts.join(' / ')||'記録あり'}`);
+  });
+  // 要注意情報
+  const warns=[];
+  if(sonAvg&&+sonAvg<=2)warns.push(`⚠ ${names.son}の気分が低い日が続いています（平均${sonAvg}）`);
+  if(sonAvg&&+sonAvg>=4.5)warns.push(`⚡ ${names.son}の気分がかなり高め（平均${sonAvg}）`);
+  if(sonMedFail>=2)warns.push(`💊 ${names.son}の服薬ミス${sonMedFail}日`);
+  if(ph1&&ph1!=='normal')warns.push(`🌸 ${names.dau1}：${phaseJa[ph1]}`);
+  if(ph2&&ph2!=='normal')warns.push(`🌸 ${names.dau2}：${phaseJa[ph2]}`);
+  if(warns.length){lines.push('');warns.forEach(w=>lines.push(w));}
+  return lines.join('\n');
+}
+
+function shareToLINE(){
+  const text=buildShareText();
+  const encoded=encodeURIComponent(text);
+  // LINE の share URL scheme
+  const lineUrl=`https://line.me/R/share?text=${encoded}`;
+  window.open(lineUrl,'_blank');
+  showShareMsg('LINEを開きました！');
+}
+
+function shareCopy(){
+  const text=buildShareText();
+  navigator.clipboard.writeText(text).then(()=>{
+    showShareMsg('コピーしました ✓ LINEやメモに貼り付けてください');
+  }).catch(()=>{
+    // fallback
+    const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    showShareMsg('コピーしました ✓');
+  });
+}
+
+function showShareMsg(txt){
+  const el=document.getElementById('share-msg');if(!el)return;
+  el.textContent=txt;el.style.display='block';
+  setTimeout(()=>{el.style.display='none';},3000);
+}
+
+
+function buildGeminiPrompt(){
+  const ph1=cyclePhase('dau1',TODAY);const ph2=cyclePhase('dau2',TODAY);
+  const dtn1=daysToNext('dau1',TODAY);const dtn2=daysToNext('dau2',TODAY);
+  const r7son=last7('son');const smds=r7son.map(x=>x.mood).filter(Boolean);
+  const sonAvg=smds.length?(smds.reduce((a,b)=>a+b,0)/smds.length).toFixed(1):null;
+  const sonMedFail=r7son.filter(r=>r.meds==='forget'||r.meds==='refused').length;
+  const todayRecs=records[tdayK]||[];
+  const lines=[];
+  lines.push('# 家族の状況（今日の記録）');
+  lines.push(`📅 ${TODAY.getFullYear()}年${TODAY.getMonth()+1}月${TODAY.getDate()}日`);
+  lines.push('');
+  const order=['dad','mom','dau1','son','dau2'];
+  const labels={dad:names.dad,mom:names.mom,dau1:names.dau1,son:names.son,dau2:names.dau2};
+  order.forEach(key=>{
+    const recs=todayRecs.filter(r=>r.member===key);
+    if(!recs.length){lines.push(`【${labels[key]}】記録なし`);return;}
+    const r=recs[recs.length-1];
+    const parts=[];
+    if(r.mood)parts.push(`気分/体調:${r.mood}/5`);
+    if(r.sleep)parts.push(`睡眠${r.sleep}h`);
+    if(r.stress)parts.push(`ストレス:${r.stress}`);
+    if(r.meds)parts.push(`服薬:${r.meds}`);
+    if(r.act)parts.push(`活動:${r.act}`);
+    if(r.syms?.length)parts.push(`症状:${r.syms.join('・')}`);
+    if(r.note)parts.push(`メモ:${r.note}`);
+    lines.push(`【${labels[key]}】${parts.join(' / ')}`);
+  });
+  lines.push('');
+  lines.push('# 要注意情報');
+  if(sonAvg)lines.push(`・${names.son}の直近7日平均気分: ${sonAvg}/5`);
+  if(sonMedFail)lines.push(`・${names.son}の服薬ミス: 7日中${sonMedFail}日`);
+  if(ph1&&ph1!=='normal')lines.push(`・${names.dau1}: ${phaseJa[ph1]}（次の生理まで約${dtn1}日）`);
+  if(ph2&&ph2!=='normal')lines.push(`・${names.dau2}: ${phaseJa[ph2]}（次の生理まで約${dtn2||'?'}日）`);
+  lines.push('');
+  lines.push('上記の家族の状況を踏まえて、今日の夕食のアドバイスや注意点を教えてください。');
+  return lines.join('\n');
+}
+
+function openGemini(){
+  const prompt=buildGeminiPrompt();
+  navigator.clipboard.writeText(prompt).then(()=>{
+    alert('家族の状況をクリップボードにコピーしました！\nGeminiが開いたら貼り付け（Ctrl+V）してください。');
+    window.open('https://gemini.google.com/app','_blank');
+  }).catch(()=>{
+    // fallback
+    const ta=document.createElement('textarea');ta.value=prompt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    alert('家族の状況をコピーしました！\nGeminiが開いたら貼り付けしてください。');
+    window.open('https://gemini.google.com/app','_blank');
+  });
+}
+
+// ════ ホームグラフ（全員コンパクト一覧） ════
+function renderHomeGraph(){
+  const body=document.getElementById('home-graph-body');if(!body)return;
+  const badge=document.getElementById('graph-warn-badge');
+  const members=[
+    {key:'dad',emoji:'👨',color:'var(--dad)',label:names.dad},
+    {key:'mom',emoji:'👩',color:'var(--mom)',label:names.mom,checkMeno:true},
+    {key:'dau1',emoji:'💜',color:'var(--dau1)',label:names.dau1,cycleKey:'dau1'},
+    {key:'son',emoji:'💚',color:'var(--son)',label:names.son,isSon:true},
+    {key:'dau2',emoji:'🧡',color:'var(--dau2)',label:names.dau2,cycleKey:'dau2'},
+  ];
+  let anyWarn=false;
+  const warnPeriods=[];
+  let html='<div class="home-graph-wrap">';
+
+  members.forEach(m=>{
+    const data=[];
+    for(let i=13;i>=0;i--){
+      const d=new Date(TODAY);d.setDate(d.getDate()-i);
+      const dk2=fdk(d.getFullYear(),d.getMonth(),d.getDate());
+      const recs=(records[dk2]||[]).filter(r=>r.member===m.key);
+      const mood=recs.length?recs[recs.length-1].mood||0:0;
+      const ph=m.cycleKey?cyclePhase(m.cycleKey,d):null;
+      const isPMS=ph==='pms'||ph==='period';
+      const isLow=m.isSon&&mood>0&&mood<=2;
+      const isHigh=m.isSon&&mood>=5;
+      data.push({mood,isPMS,isLow,isHigh});
+    }
+
+    // 警告判定
+    let warnIcon='';
+    const lowDays=data.filter(x=>x.isLow).length;
+    const highDays=data.filter(x=>x.isHigh).length;
+    const pmsDays=data.filter(x=>x.isPMS).length;
+
+    if(m.isSon){
+      if(lowDays>=3){anyWarn=true;warnIcon='💧';warnPeriods.push({t:`${m.label} 低調${lowDays}日`,cls:'wpb-red'});}
+      if(highDays>=2){anyWarn=true;warnIcon='⚡';warnPeriods.push({t:`${m.label} 高揚${highDays}日`,cls:'wpb-orange'});}
+    }
+    if(m.cycleKey&&pmsDays>0){
+      const ph=cyclePhase(m.cycleKey,TODAY);
+      if(ph==='pms'||ph==='period'){anyWarn=true;warnIcon='🌀';warnPeriods.push({t:`${m.label} ${phaseJa[ph]}`,cls:'wpb-purple'});}
+    }
+
+    html+=`<div class="hg-row">`;
+    html+=`<div class="hg-name" style="color:${m.color}">${m.emoji}</div>`;
+    html+=`<div class="hg-bars">`;
+    data.forEach((x,i)=>{
+      const h2=x.mood?Math.round(x.mood/5*100):5;
+      const bg=x.mood?moodBg[x.mood]:'var(--border)';
+      const bo=x.mood?moodFg[x.mood]:'var(--border)';
+      let cls='hgb';
+      if(x.isLow)cls+=' w-low';
+      if(x.isHigh)cls+=' w-high';
+      if(x.isPMS&&!x.isLow&&!x.isHigh)cls+=' w-pms';
+      html+=`<div class="${cls}" style="height:${h2}%;background:${bg};border:1.5px solid ${bo};"></div>`;
+    });
+    html+=`</div>`;
+    html+=`<div class="hg-warn">${warnIcon}</div>`;
+    html+=`</div>`;
+  });
+
+  // X軸
+  html+=`<div style="display:flex;padding:0 34px 0;gap:1.5px;">`;
+  for(let i=13;i>=0;i--){
+    const lbl=i===13?'14前':i===6?'7前':i===0?'今日':'';
+    html+=`<div style="flex:1;text-align:center;font-size:7px;font-weight:700;color:var(--ink3);">${lbl}</div>`;
+  }
+  html+=`</div>`;
+
+  // 要注意サマリー
+  if(warnPeriods.length){
+    html+=`<div class="warn-period-bar">`;
+    warnPeriods.forEach(w=>html+=`<span class="wpb ${w.cls}">${w.t}</span>`);
+    html+=`</div>`;
+  }
+
+  html+=`</div>`;
+  body.innerHTML=html;
+  if(badge){badge.style.display=anyWarn?'':'none';}
+}
+
+// ════ renderGraph の旧実装は renderHomeGraph に統合済み ════
+function renderGraph(){renderHomeGraph();}
+</script>
+
+<!-- QUICK RECORD MODAL -->
+<div id="quick-modal" class="quick-modal" style="display:none;" onclick="if(event.target===this)closeQuick()">
+  <div class="quick-sheet">
+    <div class="quick-name" id="quick-name"></div>
+    <div class="quick-moods" id="quick-moods"></div>
+    <div class="quick-hint">長押し → 気分スタンプだけ即保存！</div>
+    <button class="quick-cancel" onclick="closeQuick()">キャンセル</button>
+  </div>
+</div>
+</body>
+</html>
